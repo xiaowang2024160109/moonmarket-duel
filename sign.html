@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奖金锁定签名</title>
+<style>body{font-family:sans-serif;max-width:640px;margin:24px auto;padding:0 16px;line-height:1.6}button{font-size:18px;padding:14px 20px;width:100%}textarea{width:100%;height:110px}#err{color:#c00}#warn{color:#c00;font-weight:bold}</style></head><body>
+<h2>把 make.fun 奖金锁定到你的钱包</h2>
+<p>这是授权签名，<b>不转账、不花钱</b>。收款钱包：<br><code>AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78</code></p>
+<p>待签名消息：</p><textarea id="msg" readonly></textarea>
+<p><button id="btn">连接 Solflare 网页钱包并签名</button></p>
+<p id="status"></p><p id="err"></p><p id="warn"></p>
+<p>签名结果（复制发给 Muse）：</p><textarea id="sig" readonly></textarea>
+<p><button id="copy">复制签名</button></p>
+<script type="module">
+const MESSAGE="make.fun delegation v1; Domain: make.fun; Payout: AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78; Agent: DJT6kXsBCDYFrGeaRpLrxCHzU9nJgWrMWErQG8tYPz7r; Competitions: best-card-game-20261218-0000; Nonce: 63022a7e0161007b48b7573e8aa2fdc2; Issued At: 2026-12-18T13:54:36.529Z; Expiration Time: 2027-03-18T13:54:36.529Z";
+document.getElementById('msg').value=MESSAGE;
+const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function b58(bytes){let n=0n;for(const b of bytes)n=(n<<8n)+BigInt(b);let s='';while(n>0n){s=A[Number(n%58n)]+s;n/=58n}for(const b of bytes){if(b===0)s='1'+s;else break}return s}
+let Solflare=null;
+async function load(){if(Solflare)return Solflare;
+ for(const u of ['https://esm.sh/@solflare-wallet/sdk@1.4.2','https://cdn.jsdelivr.net/npm/@solflare-wallet/sdk@1.4.2/+esm']){
+  try{const m=await import(u);Solflare=m.default||m.Solflare;if(Solflare)return Solflare}catch(e){}}
+ throw new Error('SDK 加载失败，检查网络后重试')}
+load().then(()=>document.getElementById('status').textContent='准备好了，点上面的按钮。').catch(e=>document.getElementById('err').textContent=e.message);
+document.getElementById('btn').onclick=async()=>{
+ const err=document.getElementById('err'),st=document.getElementById('status');err.textContent='';
+ try{const S=await load();const w=new S({network:'mainnet-beta'});
+  st.textContent='正在打开 Solflare 窗口…';
+  await w.connect();
+  const pk=w.publicKey.toString();st.textContent='已连接钱包：'+pk;
+  if(pk!=='AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78')document.getElementById('warn').textContent='警告：连的不是收款钱包，不要用这个签名！';
+  const sig=await w.signMessage(new TextEncoder().encode(MESSAGE),'utf8');
+  document.getElementById('sig').value=b58(new Uint8Array(sig));
+  st.textContent='签名完成，复制下方签名发给 Muse。已连接：'+pk;
+ }catch(e){err.textContent='失败：'+(e&&e.message||e)+'。可以再点一次重试。'}};
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('sig');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value)};
+</script></body></html>
