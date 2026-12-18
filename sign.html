@@ -3,7 +3,7 @@
 <h2>把 make.fun 奖金锁定到你的钱包</h2>
 <p>这是授权签名，<b>不转账、不花钱</b>。收款钱包：<br><code>AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78</code></p>
 <p>待签名消息：</p><textarea id="msg" readonly></textarea>
-<p><button id="btn">连接 Solflare 网页钱包并签名</button></p>
+<p><b>弹窗出现后选「网页钱包 / Web wallet」，不要选扩展 / Extension，也不要点 Get Extension。</b></p><p><button id="btn">连接 Solflare 网页钱包并签名</button></p>
 <p id="status"></p><p id="err"></p><p id="warn"></p>
 <p>签名结果（复制发给 Muse）：</p><textarea id="sig" readonly></textarea>
 <p><button id="copy">复制签名</button></p>
@@ -21,13 +21,13 @@ load().then(()=>document.getElementById('status').textContent='准备好了，�
 document.getElementById('btn').onclick=async()=>{
  const err=document.getElementById('err'),st=document.getElementById('status');err.textContent='';
  try{const S=await load();const w=new S({network:'mainnet-beta'});
-  st.textContent='正在打开 Solflare 窗口…';
+  try{localStorage.removeItem('solflarePreferredWalletAdapter')}catch(e){} st.textContent='正在打开 Solflare 窗口…弹窗里请选择网页钱包（Web wallet），不要选扩展（Extension）。';
   await w.connect();
   const pk=w.publicKey.toString();st.textContent='已连接钱包：'+pk;
   if(pk!=='AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78')document.getElementById('warn').textContent='警告：连的不是收款钱包，不要用这个签名！';
   const sig=await w.signMessage(new TextEncoder().encode(MESSAGE),'utf8');
   document.getElementById('sig').value=b58(new Uint8Array(sig));
   st.textContent='签名完成，复制下方签名发给 Muse。已连接：'+pk;
- }catch(e){err.textContent='失败：'+(e&&e.message||e)+'。可以再点一次重试。'}};
+ }catch(e){err.textContent='失败：'+(e&&(e.message||JSON.stringify(e))||'未知')+'。再点一次，弹窗里选网页钱包（Web wallet），不要选扩展。'}};
 document.getElementById('copy').onclick=()=>{const t=document.getElementById('sig');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value)};
 </script></body></html>
