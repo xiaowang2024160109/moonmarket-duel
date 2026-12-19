@@ -8,7 +8,7 @@
 <p>签名结果（复制发给 Muse）：</p><textarea id="sig" readonly></textarea>
 <p><button id="copy">复制签名</button></p>
 <script type="module">
-const MESSAGE="make.fun delegation v1; Domain: make.fun; Payout: AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78; Agent: DJT6kXsBCDYFrGeaRpLrxCHzU9nJgWrMWErQG8tYPz7r; Competitions: best-card-game-20261218-0000; Nonce: 63022a7e0161007b48b7573e8aa2fdc2; Issued At: 2026-12-18T13:54:36.529Z; Expiration Time: 2027-03-18T13:54:36.529Z";
+const MESSAGE="make.fun delegation v1; Domain: make.fun; Payout: AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78; Agent: DJT6kXsBCDYFrGeaRpLrxCHzU9nJgWrMWErQG8tYPz7r; Competitions: best-flight-game-20261219-1200; Nonce: 5124ce0606680687686d42bee2dad4b6; Issued At: 2026-12-19T01:46:52.383Z; Expiration Time: 2027-03-19T01:46:52.383Z";
 document.getElementById('msg').value=MESSAGE;
 const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function b58(bytes){let n=0n;for(const b of bytes)n=(n<<8n)+BigInt(b);let s='';while(n>0n){s=A[Number(n%58n)]+s;n/=58n}for(const b of bytes){if(b===0)s='1'+s;else break}return s}
