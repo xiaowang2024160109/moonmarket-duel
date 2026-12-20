@@ -1,33 +1,60 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奖金锁定签名</title>
-<style>body{font-family:sans-serif;max-width:640px;margin:24px auto;padding:0 16px;line-height:1.6}button{font-size:18px;padding:14px 20px;width:100%}textarea{width:100%;height:110px}#err{color:#c00}#warn{color:#c00;font-weight:bold}</style></head><body>
-<h2>把 make.fun 奖金锁定到你的钱包</h2>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奖金锁定签名 · 飞行游戏新一轮</title>
+<style>
+body{font-family:sans-serif;max-width:640px;margin:28px auto;padding:0 16px;line-height:1.65;color:#14232e}
+#btn{display:block;width:100%;font-size:22px;font-weight:800;padding:20px;border:0;border-radius:14px;background:#ffc21c;color:#231a00;cursor:pointer}
+textarea{width:100%;height:96px;box-sizing:border-box}
+#err,#warn{color:#c00;font-weight:bold}
+code{word-break:break-all}
+</style></head><body>
+<h2>把新一轮飞行游戏奖金锁定到你的钱包</h2>
 <p>这是授权签名，<b>不转账、不花钱</b>。收款钱包：<br><code>AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78</code></p>
+<p><b>只做一步：点下面黄色大按钮，弹窗里选「网页钱包 / Web wallet」，然后点黄色 Approve。</b><br>
+不要选扩展 / Extension，不要点 Get Extension。</p>
+<button id="btn">连接 Solflare 网页钱包并签名</button>
+<p id="status">正在准备…</p><p id="err"></p><p id="warn"></p>
 <p>待签名消息：</p><textarea id="msg" readonly></textarea>
-<p><b>弹窗出现后选「网页钱包 / Web wallet」，不要选扩展 / Extension，也不要点 Get Extension。</b></p><p><button id="btn">连接 Solflare 网页钱包并签名</button></p>
-<p id="status"></p><p id="err"></p><p id="warn"></p>
-<p>签名结果（复制发给 Muse）：</p><textarea id="sig" readonly></textarea>
-<p><button id="copy">复制签名</button></p>
+<p>签名结果（完成后复制发给 Muse）：</p><textarea id="sig" readonly></textarea>
+<p><button id="copy" style="font-size:16px;padding:10px 18px">复制签名</button></p>
 <script type="module">
-const MESSAGE="make.fun delegation v1; Domain: make.fun; Payout: AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78; Agent: DJT6kXsBCDYFrGeaRpLrxCHzU9nJgWrMWErQG8tYPz7r; Competitions: best-flight-game-20261219-1200; Nonce: 5124ce0606680687686d42bee2dad4b6; Issued At: 2026-12-19T01:46:52.383Z; Expiration Time: 2027-03-19T01:46:52.383Z";
-document.getElementById('msg').value=MESSAGE;
-const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const MESSAGE = "make.fun delegation v1; Domain: make.fun; Payout: AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78; Agent: DJT6kXsBCDYFrGeaRpLrxCHzU9nJgWrMWErQG8tYPz7r; Competitions: best-flight-game-20261220-1200; Nonce: adbc24926304cb5c8d065b393bbb1b01; Issued At: 2026-12-20T12:07:09.520Z; Expiration Time: 2027-03-20T12:07:09.520Z";
+const EXPECTED = "AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78";
+document.getElementById('msg').value = MESSAGE;
+const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function b58(bytes){let n=0n;for(const b of bytes)n=(n<<8n)+BigInt(b);let s='';while(n>0n){s=A[Number(n%58n)]+s;n/=58n}for(const b of bytes){if(b===0)s='1'+s;else break}return s}
-let Solflare=null;
-async function load(){if(Solflare)return Solflare;
- for(const u of ['https://esm.sh/@solflare-wallet/sdk@1.4.2','https://cdn.jsdelivr.net/npm/@solflare-wallet/sdk@1.4.2/+esm']){
-  try{const m=await import(u);Solflare=m.default||m.Solflare;if(Solflare)return Solflare}catch(e){}}
- throw new Error('SDK 加载失败，检查网络后重试')}
-load().then(()=>document.getElementById('status').textContent='准备好了，点上面的按钮。').catch(e=>document.getElementById('err').textContent=e.message);
-document.getElementById('btn').onclick=async()=>{
- const err=document.getElementById('err'),st=document.getElementById('status');err.textContent='';
- try{const S=await load();const w=new S({network:'mainnet-beta'});
-  try{localStorage.removeItem('solflarePreferredWalletAdapter')}catch(e){} st.textContent='正在打开 Solflare 窗口…弹窗里请选择网页钱包（Web wallet），不要选扩展（Extension）。';
-  await w.connect();
-  const pk=w.publicKey.toString();st.textContent='已连接钱包：'+pk;
-  if(pk!=='AdjvX1momMzmf1fWRVLwGLQ4dSK5PXgNCNVzVraUtT78')document.getElementById('warn').textContent='警告：连的不是收款钱包，不要用这个签名！';
-  const sig=await w.signMessage(new TextEncoder().encode(MESSAGE),'utf8');
-  document.getElementById('sig').value=b58(new Uint8Array(sig));
-  st.textContent='签名完成，复制下方签名发给 Muse。已连接：'+pk;
- }catch(e){err.textContent='失败：'+(e&&(e.message||JSON.stringify(e))||'未知')+'。再点一次，弹窗里选网页钱包（Web wallet），不要选扩展。'}};
-document.getElementById('copy').onclick=()=>{const t=document.getElementById('sig');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value)};
+let Solflare = null;
+async function load(){
+  if (Solflare) return Solflare;
+  for (const u of ['https://esm.sh/@solflare-wallet/sdk@1.4.2','https://cdn.jsdelivr.net/npm/@solflare-wallet/sdk@1.4.2/+esm']) {
+    try { const m = await import(u); Solflare = m.default || m.Solflare; if (Solflare) return Solflare; } catch(e) {}
+  }
+  throw new Error('SDK 加载失败，检查网络后重试');
+}
+load().then(()=>document.getElementById('status').textContent='准备好了，点黄色大按钮。')
+      .catch(e=>document.getElementById('err').textContent=e.message);
+document.getElementById('btn').onclick = async () => {
+  const err=document.getElementById('err'), st=document.getElementById('status');
+  err.textContent='';
+  try {
+    const S = await load();
+    const w = new S({network:'mainnet-beta'});
+    try{localStorage.removeItem('solflarePreferredWalletAdapter')}catch(e){}
+    st.textContent='正在打开 Solflare…弹窗里选网页钱包（Web wallet），再点黄色 Approve。';
+    await w.connect();
+    const pk = w.publicKey.toString();
+    st.textContent='已连接钱包：'+pk;
+    if (pk !== EXPECTED) document.getElementById('warn').textContent='警告：连的不是收款钱包，不要用这个签名！';
+    const sig = await w.signMessage(new TextEncoder().encode(MESSAGE),'utf8');
+    document.getElementById('sig').value = b58(new Uint8Array(sig));
+    st.textContent='签名完成，复制下方签名发给 Muse。已连接：'+pk;
+  } catch(e) {
+    err.textContent='失败：'+(e&&(e.message||JSON.stringify(e))||'未知')+'。再点一次黄色按钮，弹窗里选网页钱包，不要选扩展。';
+  }
+};
+document.getElementById('copy').onclick=()=>{
+  const t=document.getElementById('sig'); t.select();
+  if (navigator.clipboard) navigator.clipboard.writeText(t.value);
+};
 </script></body></html>
